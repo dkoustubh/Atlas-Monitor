@@ -1,0 +1,11 @@
+#!/bin/bash
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+cd "$DIR"
+source ".venv/bin/activate"
+export PYTHONPATH="."
+# Load environment variables if .env exists
+if [ -f ".env" ]; then
+    export $(grep -v '^#' ".env" | xargs)
+fi
+PORT=${ATLAS_SERVER_PORT:-8000}
+uvicorn server.server:app --host 0.0.0.0 --port $PORT

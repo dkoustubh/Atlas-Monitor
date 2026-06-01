@@ -1,0 +1,703 @@
+```text
+PROJECT NAME:
+ATS Atlas Top
+
+OVERVIEW
+
+Build a complete production-ready terminal-based AI Infrastructure Monitoring Platform called ATS Atlas Top.
+
+This system will run on my GPU workstation and act as a real-time NOC (Network Operations Center) for AI, Ollama, GPU, network, token usage, and office workstation monitoring.
+
+The application should feel like:
+
+htop
++
+nvtop
++
+btop
++
+k9s
++
+Grafana
++
+Ollama Dashboard
+
+inside a single terminal application.
+
+The system must be extremely lightweight, fast, modern, and refresh every 1 second.
+
+Use Python.
+
+==================================================================
+CRITICAL REQUIREMENT
+==================================================================
+
+A floor map image is attached.
+
+USE THE ATTACHED IMAGE AS THE SOURCE OF TRUTH.
+
+Analyze the attached office layout image and recreate the same floor plan inside the terminal UI.
+
+DO NOT create a generic grid.
+
+DO NOT create your own layout.
+
+Use the image to generate exact desk positions.
+
+Preserve:
+
+- Desk placement
+- Desk grouping
+- Walkways
+- Aisles
+- Vertical divider sections
+- Relative desk sizes
+- Relative spacing
+
+Store coordinates in:
+
+floor0.yaml
+
+The terminal office map must visually resemble the attached image.
+
+==================================================================
+TECH STACK
+==================================================================
+
+Python 3.12+
+
+Textual
+Rich
+FastAPI
+Redis
+PostgreSQL
+TimescaleDB
+AsyncIO
+psutil
+pynvml
+asyncpg
+SQLAlchemy
+Alembic
+Docker
+
+==================================================================
+ARCHITECTURE
+==================================================================
+
+atlas-top/
+
+├── agent/
+├── server/
+├── atlas_top/
+├── configs/
+├── migrations/
+├── docker/
+├── docs/
+├── floor0.yaml
+├── docker-compose.yml
+├── install.sh
+├── .env.example
+└── README.md
+
+==================================================================
+DATABASE
+==================================================================
+
+PostgreSQL is already running.
+
+DO NOT hardcode credentials.
+
+Use environment variables.
+
+Create:
+
+POSTGRES_HOST
+POSTGRES_PORT
+POSTGRES_DB
+POSTGRES_USER
+POSTGRES_PASSWORD
+
+Generate migrations automatically.
+
+Use TimescaleDB hypertables for metrics.
+
+==================================================================
+REDIS
+==================================================================
+
+Redis must be used for all live metrics.
+
+Store:
+
+- Live CPU
+- Live GPU
+- Live RAM
+- Live Network
+- Live Sessions
+- Live Tok/sec
+- Live Users
+
+PostgreSQL should only store historical data.
+
+==================================================================
+FLOOR 0 DESK ASSIGNMENTS
+==================================================================
+
+Ajinkya:
+192.168.11.101
+
+Amar:
+192.168.10.132
+
+Awadhoot:
+192.168.11.56
+
+Gaurav:
+192.168.10.192
+
+Hrushikesh:
+192.168.10.175
+
+Suchit:
+192.168.10.160
+
+Karan:
+192.168.11.62
+
+Antarang:
+192.168.11.96
+
+GPU Server:
+ATS Atlas
+192.168.11.165
+
+Vedang:
+192.168.11.68
+
+Mandar:
+unknown
+
+Idle PC 1:
+unknown
+
+Vaibhav:
+192.168.10.179
+
+Idle PC 2:
+unknown
+
+Koustubh PC:
+192.168.11.113
+
+Koustubh Mac:
+192.168.10.229
+
+Atharva:
+192.168.11.140
+
+Rushikesh:
+192.168.11.76
+
+Omkar:
+192.168.11.42
+
+Akshay:
+unknown
+
+Swapnil:
+192.168.10.115
+
+Allow new users and desks to be added later via YAML.
+
+==================================================================
+TERMINAL HOME SCREEN
+==================================================================
+
+When I run:
+
+atlas-top
+
+show:
+
+ATS ATLAS COMMAND CENTER
+
+Floor 0 IT Team Map
+
+Display the office floor map first.
+
+Each desk is a live card.
+
+Example:
+
+┌────────────────────┐
+│ KOUSTUBH PC        │
+│ 192.168.11.113     │
+│ 🟢 ONLINE           │
+│ GPU ██████░░ 42%   │
+│ CPU ████░░░░ 31%   │
+│ RAM █████░░░ 47%   │
+│ 23 tok/sec         │
+│ 34.2k today        │
+└────────────────────┘
+
+Offline:
+
+┌────────────────────┐
+│ ATHARVA            │
+│ 🔴 OFFLINE          │
+└────────────────────┘
+
+==================================================================
+STATUS COLORS
+==================================================================
+
+Green = Active
+
+Yellow = Connected but Idle
+
+Red = Offline
+
+Blue = GPU Server
+
+Purple = Active Ollama Session
+
+==================================================================
+PROGRESS BARS
+==================================================================
+
+GPU
+
+0%
+[████████████░░░░░░░░]
+100%
+
+CPU
+
+0%
+[████████░░░░░░░░░░░]
+100%
+
+RAM
+
+0%
+[████████░░░░░░░░░░░]
+100%
+
+TOKENS
+
+0
+[██████████░░░░░░░░░]
+100K
+
+Color Logic:
+
+0-50% Green
+
+50-80% Yellow
+
+80-100% Red
+
+==================================================================
+REAL-TIME METRICS
+==================================================================
+
+Update every second.
+
+For each device show:
+
+Name
+IP
+Hostname
+Status
+CPU %
+RAM %
+GPU %
+Upload Speed
+Download Speed
+Latency
+Current Tok/sec
+Today's Tokens
+Yesterday's Tokens
+Trend
+Current Model
+
+==================================================================
+OLLAMA MONITORING
+==================================================================
+
+Build an Atlas Gateway.
+
+Architecture:
+
+User
+↓
+Atlas Gateway
+↓
+Ollama
+
+Track:
+
+prompt tokens
+completion tokens
+total tokens
+tok/sec
+model
+session
+user
+ip
+
+Do not rely only on Ollama logs.
+
+==================================================================
+MODEL TRACKING
+==================================================================
+
+Track every model.
+
+Show:
+
+Model Name
+Current Users
+Current Tok/sec
+Average Tok/sec
+Prompt Tokens
+Completion Tokens
+Total Tokens
+VRAM Usage
+
+Example:
+
+MODEL USAGE TODAY
+
+gemma4:31b
+
+1.2M Tokens
+
+Average:
+14 Tok/sec
+
+Current:
+18 Tok/sec
+
+VRAM:
+38 GB
+
+mistral
+
+320k Tokens
+
+Average:
+11 Tok/sec
+
+==================================================================
+PER USER MODEL BREAKDOWN
+==================================================================
+
+Example:
+
+Koustubh PC
+
+gemma4:31b
+
+10k Tokens
+
+13 Tok/sec
+
+mistral
+
+3k Tokens
+
+11 Tok/sec
+
+qwen3
+
+14k Tokens
+
+17 Tok/sec
+
+==================================================================
+GPU ATTRIBUTION ENGINE
+==================================================================
+
+Implement estimated per-user GPU utilization.
+
+Example:
+
+GPU Total
+82%
+
+Koustubh
+38%
+
+Vedang
+22%
+
+Atharva
+14%
+
+Vaibhav
+8%
+
+Estimate using:
+
+active requests
+tok/sec
+model size
+context length
+VRAM usage
+
+Show live in user cards.
+
+==================================================================
+TOP USERS
+==================================================================
+
+Create:
+
+Top Users Today
+
+Top Users This Week
+
+Top Users This Month
+
+Show:
+
+Rank
+Name
+Tokens
+Average Tok/sec
+
+==================================================================
+GPU SERVER PANEL
+==================================================================
+
+Display:
+
+GPU Utilization
+VRAM Utilization
+CPU Utilization
+RAM Utilization
+Power Draw
+Temperature
+
+Use pynvml.
+
+==================================================================
+NETWORK PANEL
+==================================================================
+
+Display:
+
+Upload
+Download
+Latency
+Packet Loss
+
+Use psutil.
+
+==================================================================
+LIVE ACTIVITY FEED
+==================================================================
+
+Create a continuously updating feed.
+
+Example:
+
+12:31:10
+
+Koustubh PC
+
+gemma4:31b
+
+23 Tok/sec
+
+12:31:15
+
+Atharva
+
+mistral
+
+18 Tok/sec
+
+==================================================================
+DESK INTERACTION
+==================================================================
+
+Keyboard Navigation:
+
+Arrow Keys
+
+Tab
+
+Shift+Tab
+
+Enter
+
+Selecting a desk opens:
+
+Device Details
+
+Model Usage
+
+Token History
+
+Network Stats
+
+GPU Attribution
+
+Historical Analytics
+
+==================================================================
+ALERTS
+==================================================================
+
+Alert Panel.
+
+Generate alerts for:
+
+GPU > 90%
+
+VRAM > 90%
+
+CPU > 90%
+
+RAM > 90%
+
+User > 100 Tok/sec
+
+Model Crash
+
+Redis Offline
+
+PostgreSQL Offline
+
+Agent Offline
+
+Network Failure
+
+==================================================================
+HISTORICAL ANALYTICS
+==================================================================
+
+Store:
+
+Hourly
+Daily
+Weekly
+Monthly
+
+Metrics:
+
+Tokens
+Models
+GPU
+CPU
+RAM
+Network
+Users
+
+==================================================================
+DATABASE TABLES
+==================================================================
+
+Create:
+
+devices
+
+device_metrics
+
+token_usage
+
+model_usage
+
+alerts
+
+sessions
+
+network_metrics
+
+gpu_metrics
+
+daily_summary
+
+weekly_summary
+
+monthly_summary
+
+Use TimescaleDB where applicable.
+
+==================================================================
+AGENT
+==================================================================
+
+Create lightweight monitoring agent.
+
+Runs on user machines.
+
+Collect:
+
+CPU
+RAM
+Network
+Hostname
+Current User
+
+Send updates every second.
+
+Communication:
+
+WebSocket
+
+==================================================================
+DEPLOYMENT
+==================================================================
+
+Generate:
+
+docker-compose.yml
+
+install.sh
+
+.env.example
+
+README.md
+
+Database migrations
+
+Redis integration
+
+Docker support
+
+One-command installation
+
+==================================================================
+DELIVERABLE
+==================================================================
+
+Generate the COMPLETE working codebase.
+
+Do not generate placeholders.
+
+Do not generate pseudo-code.
+
+Implement everything.
+
+The final application should launch with:
+
+atlas-top
+
+and provide a real-time terminal NOC dashboard with:
+
+- Office floor map from attached image
+- Live device monitoring
+- Live GPU monitoring
+- Live Ollama monitoring
+- Live token tracking
+- User leaderboards
+- Historical analytics
+- Alerts
+- PostgreSQL persistence
+- Redis real-time updates
+
+The application must be production-ready, visually polished, modular, and optimized for 1-second refresh intervals.
+```

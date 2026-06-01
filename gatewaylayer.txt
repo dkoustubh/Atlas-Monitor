@@ -1,0 +1,405 @@
+UPDATE REQUEST – ADD ATS GATEWAY LAYER
+
+IMPORTANT:
+
+Do NOT rebuild the project.
+
+Do NOT modify the existing floor map system.
+
+Do NOT modify the existing dashboard layout.
+
+Only add a new ATS Gateway layer and integrate it with the existing ATS Atlas Top system.
+
+==================================================================
+GOAL
+==================================================================
+
+I want to know in real-time:
+
+- Which user is currently using Ollama
+- Which model they are using
+- Current tokens/sec
+- Total tokens generated
+- Session duration
+- Active requests
+- Live users
+- Historical usage
+
+Currently users access the GPU workstation via:
+
+ssh ats@192.168.11.86
+
+I want ATS Atlas Top to display all active AI activity live.
+
+==================================================================
+NEW ARCHITECTURE
+==================================================================
+
+Current:
+
+Users
+   │
+   ▼
+Ollama
+
+Replace with:
+
+Users
+   │
+   ▼
+ATS Gateway
+   │
+   ▼
+Ollama
+
+ATS Gateway becomes the only entry point.
+
+All AI requests must pass through ATS Gateway.
+
+==================================================================
+GATEWAY SERVER
+==================================================================
+
+Create:
+
+atlas-gateway
+
+using:
+
+FastAPI
+AsyncIO
+Redis
+PostgreSQL
+httpx
+
+Gateway listens on:
+
+http://192.168.11.86:8000
+
+Ollama remains on:
+
+http://127.0.0.1:11434
+
+Forward all requests to Ollama.
+
+==================================================================
+COMPATIBILITY
+==================================================================
+
+Support:
+
+POST /api/chat
+
+POST /api/generate
+
+POST /api/embeddings
+
+GET /api/models
+
+Clients should simply change:
+
+FROM
+
+http://192.168.11.86:11434
+
+TO
+
+http://192.168.11.86:8000
+
+No other application changes required.
+
+==================================================================
+USER IDENTIFICATION
+==================================================================
+
+Map source IP addresses to users.
+
+Use:
+
+192.168.11.101 = Ajinkya
+
+192.168.11.56 = Awadhoot
+
+192.168.10.160 = Suchit
+
+192.168.11.68 = Vedang
+
+192.168.11.113 = Koustubh PC
+
+192.168.10.229 = Koustubh Mac
+
+192.168.11.140 = Atharva
+
+192.168.11.76 = Rushikesh
+
+192.168.11.42 = Omkar
+
+192.168.10.115 = Swapnil
+
+192.168.10.179 = Vaibhav
+
+192.168.11.62 = Karan
+
+192.168.11.96 = Antarang
+
+192.168.10.175 = Hrushikesh
+
+192.168.10.192 = Gaurav
+
+192.168.10.132 = Amar
+
+Store in:
+
+configs/devices.yaml
+
+==================================================================
+TRACK EVERY REQUEST
+==================================================================
+
+For every request capture:
+
+timestamp
+
+source_ip
+
+mapped_user
+
+hostname
+
+model_name
+
+prompt_tokens
+
+completion_tokens
+
+total_tokens
+
+tok_per_sec
+
+response_time
+
+request_duration
+
+context_length
+
+Store all data.
+
+==================================================================
+LIVE USER DETECTION
+==================================================================
+
+Create:
+
+LIVE ACTIVE USERS
+
+Display:
+
+User Name
+
+IP Address
+
+Current Model
+
+Current Tok/sec
+
+Session Tokens
+
+Today's Tokens
+
+Session Duration
+
+Status
+
+Example:
+
+Koustubh PC
+
+192.168.11.113
+
+Model:
+gemma4:31b
+
+Live:
+23 tok/sec
+
+Session:
+8.2k tokens
+
+Today:
+34.2k tokens
+
+Connected:
+2h 14m
+
+Status:
+ACTIVE
+
+==================================================================
+LIVE MODEL PANEL
+==================================================================
+
+Create:
+
+ACTIVE MODELS
+
+Display:
+
+Model Name
+
+Current Users
+
+Current Tok/sec
+
+Average Tok/sec
+
+Total Tokens Today
+
+Example:
+
+gemma4:31b
+
+Users:
+4
+
+Current:
+62 tok/sec
+
+Average:
+14 tok/sec
+
+Today:
+1.2M tokens
+
+──────────────────
+
+mistral
+
+Users:
+2
+
+Current:
+23 tok/sec
+
+Average:
+11 tok/sec
+
+Today:
+320k tokens
+
+==================================================================
+LIVE REQUEST STREAM
+==================================================================
+
+Create:
+
+LIVE ACTIVITY FEED
+
+Display every request.
+
+Example:
+
+14:32:01
+
+Koustubh PC
+
+gemma4:31b
+
+23 tok/sec
+
+──────────────────
+
+14:32:04
+
+Atharva
+
+mistral
+
+14 tok/sec
+
+──────────────────
+
+14:32:06
+
+Vedang
+
+qwen3
+
+11 tok/sec
+
+Refresh every second.
+
+==================================================================
+REDIS INTEGRATION
+==================================================================
+
+Store all live metrics in Redis.
+
+Atlas Top should read from Redis.
+
+Do not query PostgreSQL for live updates.
+
+==================================================================
+DATABASE TABLES
+==================================================================
+
+Create:
+
+gateway_requests
+
+active_sessions
+
+token_usage
+
+model_usage
+
+daily_summary
+
+weekly_summary
+
+monthly_summary
+
+==================================================================
+DASHBOARD INTEGRATION
+==================================================================
+
+Add the following new panels to ATS Atlas Top:
+
+1. Live Active Users
+
+2. Active Models
+
+3. Live Activity Feed
+
+4. Top Users Today
+
+5. Top Users Week
+
+6. Top Users Month
+
+==================================================================
+FINAL RESULT
+==================================================================
+
+After implementation, ATS Atlas Top should show in real time:
+
+Who is using Ollama
+
+Which model they are using
+
+Current tokens/sec
+
+Total tokens generated
+
+Session duration
+
+Most active users
+
+Most active models
+
+Live AI activity
+
+All updates should refresh every second.
+
+Do not use mock data.
+
+Implement a complete working gateway layer integrated with the existing ATS Atlas Top system.

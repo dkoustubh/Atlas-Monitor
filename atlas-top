@@ -1,0 +1,9 @@
+#!/bin/bash
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+cd "$DIR"
+export PYTHONPATH="."
+# Load environment variables if .env exists
+if [ -f ".env" ]; then
+    export $(grep -v '^#' ".env" | xargs)
+fi
+exec "$DIR/.venv/bin/python3" "atlas_top/app.py"
